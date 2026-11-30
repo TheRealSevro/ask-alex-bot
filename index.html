@@ -285,18 +285,18 @@
         var LOG_ENDPOINT = "https://igksegnaoqogcpjdyomp.supabase.co/rest/v1/chatbot_logs";
         var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlna3NlZ25hb3FvZ2NwamR5b21wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1NTc5NTMsImV4cCI6MjEwNzEzMzk1M30.kp4diq1Xbc_Sp0ryrupEZG53Ugmbcohi05HyDkMrw0M";
         var FALLBACKS = [
-"I'm blank on that one for now — they keep putting new answers in here, so try me again down the line. Your hall's got you today, or get it to Alex through the Ask Alex button below.",
-"Haven't got that one under my belt yet — they top me up with new answers regular, so swing back and hit me again. Need it sorted today, call your hall or tap the Ask Alex button below.",
-"That one ain't in my book yet — they feed me new ones regular, so try me again next time you're through. Your hall can sort you today, or send it in through the Ask Alex button below.",
-"That one's past what I've picked up so far — they add to my answers near daily, so stop back by and ask once more. Can't wait on it, ring your hall or hit the Ask Alex button below.",
-"That one's got me stumped for now — they keep teaching me more as we go, so swing back around and ask again. Need it handled today, your hall can take care of it, or put it through the Ask Alex button below.",
-"That one's above what I've learned so far — they add fresh answers in here all the time, so come back and ask me again. Need it today, your hall can get it straight, or drop it in through the Ask Alex button below.",
-"That one hasn't made it to me yet — they keep me updated pretty regular, so check back in a bit. Need it now, ask your hall or send it through the Ask Alex button below.",
-"That one's not on my list yet — they bring me up to speed pretty often, so give it another go later. Your hall can answer it today, or run it through the Ask Alex button below.",
-"That one's outside what I know so far — they add to me near every day, so come back and give it another run. If you need it today, your hall can help, or send it in through the Ask Alex button below.",
-"That one's not in my toolbox yet — they load me up with new answers steady, so check back next time you're by. Need it today, your hall can help, or send it through the Ask Alex button below.",
-"Can't pull that one up yet — they add new answers to me steady, so check back next time around. Need it today, your hall can help, or send it through the Ask Alex button below.",
-"That one's not in my head yet — they keep adding to what I know, so check back when you get a chance. Need an answer today, your hall can help, or run it through the Ask Alex button below."
+    "That one's outside what I know so far — they add to me near every day, so come back and give it another run. If you need it today, your hall can help, or send it in through the Ask Alex button below.",
+    "That one's not in my toolbox yet — they load me up with new answers steady, so check back next time you're by. Need it today, your hall can help, or send it through the Ask Alex button below.",
+    "Can't pull that one up yet — they add new answers to me steady, so check back next time around. Need it today, your hall can help, or send it through the Ask Alex button below.",
+    "That one's not in my head yet — they keep adding to what I know, so check back when you get a chance. Need an answer today, your hall can help, or run it through the Ask Alex button below.",
+    "That one's not one I've got down yet — they keep adding answers to me, so try me again next time you're around. Need it sooner, your hall can help, or send it through the Ask Alex button below.",
+    "That one hasn't landed on my desk yet — they keep me filled in as new answers come, so check back down the road. Need it now, your hall can help, or send it through the Ask Alex button below.",
+    "That one's not in my notebook yet — they top me up regular, so ask again next time you swing by. Need it sorted today, your hall can help, or send it through the Ask Alex button below.",
+    "That one's still beyond what I've got hold of — they bring me fresh answers on a steady basis, so pop back later and give me another try. If it can't wait, check with your hall or use the Ask Alex button below.",
+  "That one's still out past my reach — they keep putting new answers in my hands, so swing back later and ask again. If it's gotta get handled today, your hall can do it, or pass it through the Ask Alex button below.",
+    "That one's not in my kit bag yet — they keep feeding me new answers, so try me again down the line. Need it handled today, your hall can sort it, or shoot it through the Ask Alex button below.",
+    "That one's new to me still — they freshen up my answers all the time, so circle back and hit me again later. If it needs sorting right now, your hall can help, or send it through the Ask Alex button below.",
+    "Haven't got that one under my belt yet — they keep bringing me new answers regular, so give me another shot down the road. If it can't sit, your hall can square it away today, or send it in through the Ask Alex button below."
 ];
 
         // Conditions answer bank. Keys are local numbers. An entry is added ONLY from a
@@ -323,6 +323,8 @@
         var sending = false;
         var questionCount = 0;
         var donateShaken = false;
+        var givenAnswers = [];
+        var REPEAT_NOTICE = "I gave this answer before — maybe try asking it a different way, or come back in 48 hours and I'll be updated.";
 
         function normalize(text) {
           return text
@@ -521,7 +523,7 @@
           }
 
           if (hasAny(q, ["test into", "testing into", "testing in", "tested in", "test in as", "test in to"]) || (q.indexOf("test in") > -1 && hasAny(q, ["union", "jl", "journeyman", "hall", "local", "ibew"]))) {
-            return { answer: "Testing in is a real path — a hall can bring in an experienced hand as a journeyman by testing him, instead of starting him over in the apprenticeship. It's paperwork-heavy and every local runs it different, so it goes through the local's organizer: bring your documented hours, certs, and experience, and they'll lay out what their test-in looks like. On salting — that's organizer business, not a solo play. Talk to the organizer where you're at before anything else.", fallback: false };
+            return { answer: "Testing in is a real path — a hall can bring in an experienced hand as a journeyman by testing him, instead of starting him over in the apprenticeship. Every local runs it different, so I can't give you one hall's list from here: bring your documented hours, certs, and tickets to that local's organizer and he'll lay out their test-in step by step. Don't wing it solo — start with the organizer. On salting — that's organizer business, not a solo play; talk to the organizer where you're at before anything else.", fallback: false };
           }
 
           if (hasAny(q, ["left my apprenticeship", "left the apprenticeship", "left my union apprenticeship", "quit the apprenticeship", "quit my apprenticeship", "dropped out of the apprenticeship", "dropped out of my apprenticeship", "kicked out of the apprenticeship", "kicked out of my apprenticeship", "got kicked out", "thrown out of the apprenticeship", "removed from the apprenticeship", "apprenticeship was cancelled", "apprenticeship was canceled", "apprenticeship got cancelled", "cancelled my apprenticeship", "canceled my apprenticeship", "my apprenticeship was cancelled", "get back into the apprenticeship", "back into the apprenticeship", "restart my apprenticeship", "rejoin the apprenticeship", "second chance at the apprenticeship", "start the apprenticeship again", "start my apprenticeship again"])) {
@@ -671,7 +673,7 @@
           }
 
           if (hasAny(q, ["test into", "testing into", "testing in", "tested in", "white ticket", "salt", "salting", "test in to"]) || (q.indexOf("test in") > -1 && hasAny(q, ["union", "jl", "journeyman", "hall", "local", "ibew"]))) {
-            return { answer: "Testing in is a real path — a hall can bring in an experienced hand as a journeyman by testing him, instead of starting him over in the apprenticeship. It's paperwork-heavy and every local runs it different, so it goes through the local's organizer: bring your documented hours, certs, and experience, and they'll lay out what their test-in looks like. On salting — that's organizer business, not a solo play. Talk to the organizer where you're at before anything else.", fallback: false };
+            return { answer: "Testing in is a real path — a hall can bring in an experienced hand as a journeyman by testing him, instead of starting him over in the apprenticeship. Every local runs it different, so I can't give you one hall's list from here: bring your documented hours, certs, and tickets to that local's organizer and he'll lay out their test-in step by step. Don't wing it solo — start with the organizer. On salting — that's organizer business, not a solo play; talk to the organizer where you're at before anything else.", fallback: false };
           }
 
           if (hasAny(q, ["switch over", "switch to the union", "join the union", "white ticket", "signing the books", "journeyman testing", "union switch over help", "non union", "nonunion", "switching to union", "switching", "go union", "joining the union", "unionize", "transfer my ticket", "transfer ticket"])) {
@@ -690,6 +692,14 @@
             return { answer: "Everyone's scared of that. The apprenticeship needs your hours as much as you do, so they've got skin in keeping you working — but nobody can promise it. Ask the hall about open calls right now.", fallback: false };
           }
 
+          if (hasAny(q, ["access my nebf", "access nebf", "nebf account", "nebf login", "log into nebf", "log in to nebf", "check my nebf", "nebf online", "nebf balance", "benefit estimate", "pension estimate"])) {
+            return { answer: "Go to nebf.com and hit Online Benefits — register as a New User and you can pull your benefit estimate there. NEBF ain't a balance account, it's credits times the rate, so that estimate is the number that matters. Stuck, call 301-556-4300. I'm just a clever bot, not a real human — judge for yourself. I'm just a tool built by a guy in his free time, and the fund's own documents are the source that counts.", fallback: false, links: [ { label: "NEBF — nebf.com", href: "https://www.nebf.com" } ] };
+          }
+
+          if (hasAny(q, ["access my neap", "access neap", "neap account", "neap login", "log into neap", "log in to neap", "check my neap", "neap online", "neap balance"])) {
+            return { answer: "Same door for NEAP — neap.org or nebf.com, Online Benefits, same login. That one IS your own account, and you can pull your current balance and quarterly statement in there. Questions, 301-556-4300. I'm just a clever bot, not a real human — judge for yourself. I'm just a tool built by a guy in his free time, and the fund's own documents are the source that counts.", fallback: false, links: [ { label: "NEAP — neap.org", href: "https://www.neap.org" }, { label: "NEBF — nebf.com", href: "https://www.nebf.com" } ] };
+          }
+
           if (hasAny(q, ["set up my lineco", "lineco account", "lineco login", "lineco profile", "online lineco", "neap statement", "nebf statement", "statements online", "my statement online", "online benefits account", "see my statement", "check my statement", "view my statement", "set up my neap", "set up my nebf"])) {
             return { answer: "Both live online. For LINECO: go to lineco.org, hit Login, then \"Don't have an account yet?\" and fill in your information — that profile is where your eligibility and hours live. For your NEAP or NEBF statements: go to nebf.com, pick NEAP or NEBF, hit \"Online Benefits,\" then \"New User\" — once you're in, your statements are under Documents, and you can print a PDF copy. I'm just a clever bot, not a real human — judge for yourself. I'm just a tool built by a guy in his free time.", fallback: false, links: [ { label: "LINECO login", href: "https://www.lineco.org/login" }, { label: "NEBF / NEAP — nebf.com", href: "https://www.nebf.com" } ] };
           }
@@ -700,6 +710,14 @@
 
           if (hasAny(q, ["retiree", "retired", "retirement"]) && hasAny(q, ["cobra or retiree", "cobra instead of retiree", "elect cobra", "cobra vs retiree", "cobra or retiree benefits"])) {
             return { answer: "LINECO retiree coverage is self-pay HEALTH coverage — not a pension, and LINECO says plainly it isn't guaranteed in the future. The shape of it: 55 or older, retired from the industry, LINECO eligibility right up to the start of retiree coverage, and qualifying coverage in 48 of the 60 months before you retire — so don't let eligibility lapse on the way out. Two traps: (1) elect COBRA instead of Retiree Benefits and you permanently lose the chance to enter Retiree Benefits later; (2) Option 1 is medical + prescriptions, Option 2 adds dental and vision — decline dental and vision at the start and you can NEVER add them later. Medicare-eligible? Enroll in Parts A and B — LINECO figures benefits as if you had, either way. Reduced premiums exist at 57,600+ active work hours (overtime counts; COBRA, disability, and self-pay hours don't), roughly half the regular rate. Start with the Fund Office at least 3 months before you retire: 800-323-7268. I'm just a clever bot, not a real human — judge for yourself. I'm just a tool built by a guy in his free time, and LINECO's own site is the source that counts.", fallback: false, links: [ { label: "LINECO — Retiree Benefits", href: "https://www.lineco.org/public/benefits/retiree" } ] };
+          }
+
+          if (hasAny(q, ["rea employee", "rea going", "from rea", "leaving rea", "rea to construction", "rural electric", "going back to construction", "back to construction", "returning to construction", "switching to construction", "switch to construction", "utility to construction", "coverage until", "covered until", "will i have coverage", "will i be covered", "covered next month", "coverage next month"])) {
+            return { answer: "That switch runs head-on into the lag month, so time it straight. LINECO coverage runs on credited hours with a lag — hours worked in January set coverage for March 1, the benefit month after the lag month — so January construction hours don't make February covered by themselves. February rides on the bank and the 12-month rollback average you've already built, and only the Fund Office can read your exact standing. And know this trap: the short-hours self-pay door isn't open to REA/Utility members, so if February comes up short, COBRA is the bridge. Before you make the move, call the Fund Office at 1-800-323-7268 and get your exact eligibility date out of them — don't guess on a month of coverage. I'm just a clever bot, not a real human — judge for yourself. I'm just a tool built by a guy in his free time, and LINECO's own site is the source that counts.", fallback: false, links: [ { label: "LINECO — Eligibility", href: "https://www.lineco.org/public/benefits/eligibility" } ] };
+          }
+
+          if (hasAny(q, ["insurance bank", "hour bank", "hours bank", "bank work", "how does lineco work", "how does the bank work", "how the bank works", "banked hours", "how do my hours work", "how does my coverage work", "how does lineco coverage work"])) {
+            return { answer: "Your employer pays into the Fund on the hours you work, and those credited hours are the bank. You need 125 credited hours a month to stay covered, and there's a lag built in — hours you work set your coverage down the line, not the same day: work 125 in December and you're covered February 1. Run short one month and a 12-month rollback average of 125+ can carry you through the stretch. Your eligibility date and your hours live at lineco.org under your login — or call the Fund Office at 1-800-323-7268. I'm just a clever bot, not a real human — judge for yourself. I'm just a tool built by a guy in his free time, and LINECO's own site is the source that counts.", fallback: false, links: [ { label: "LINECO — Eligibility", href: "https://www.lineco.org/public/benefits/eligibility" } ] };
           }
 
           if (hasAny(q, ["cobra", "short hours", "short on hours", "self pay", "rollback", "keep my insurance", "keep my coverage", "lose my coverage", "losing coverage", "coverage between jobs", "self pay for coverage", "self-pay"])) {
@@ -1082,6 +1100,14 @@
           }
 
           var result = preResult || answerQuestion(text);
+          if (result && !result.fallback && result.answer) {
+            var normAnswer = result.answer.replace(/\s+/g, " ").trim().toLowerCase();
+            if (givenAnswers.indexOf(normAnswer) !== -1) {
+              result = { answer: REPEAT_NOTICE, fallback: false, links: null };
+            } else {
+              givenAnswers.push(normAnswer);
+            }
+          }
           logExchange(text, result);
           questionCount += 1;
           if (questionCount > 5 && !donateShaken) {
