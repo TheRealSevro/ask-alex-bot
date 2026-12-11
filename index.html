@@ -285,10 +285,6 @@
         var LOG_ENDPOINT = "https://igksegnaoqogcpjdyomp.supabase.co/rest/v1/chatbot_logs";
         var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlna3NlZ25hb3FvZ2NwamR5b21wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1NTc5NTMsImV4cCI6MjEwNzEzMzk1M30.kp4diq1Xbc_Sp0ryrupEZG53Ugmbcohi05HyDkMrw0M";
         var FALLBACKS = [
-    "That one's still beyond what I've got hold of — they bring me fresh answers on a steady basis, so pop back later and give me another try. If it can't wait, check with your hall or use the Ask Alex button below.",
-  "That one's still out past my reach — they keep putting new answers in my hands, so swing back later and ask again. If it's gotta get handled today, your hall can do it, or pass it through the Ask Alex button below.",
-    "That one's not in my kit bag yet — they keep feeding me new answers, so try me again down the line. Need it handled today, your hall can sort it, or shoot it through the Ask Alex button below.",
-    "That one's new to me still — they freshen up my answers all the time, so circle back and hit me again later. If it needs sorting right now, your hall can help, or send it through the Ask Alex button below.",
     "Haven't got that one under my belt yet — they keep bringing me new answers regular, so give me another shot down the road. If it can't sit, your hall can square it away today, or send it in through the Ask Alex button below.",
     "That one's not one I've picked up yet — they add fresh answers to me all the time, so try again next time you're through. If you need it handled today, check with your hall or send it in through the Ask Alex button below.",
     "That one hasn't come across my bench yet — they keep adding answers in here, so give me another try next time you're by. Need it today, run it by your hall or send it through the Ask Alex button below.",
@@ -296,7 +292,11 @@
     "Can't answer that one yet — new answers get handed to me steady, so try me again after a bit. If it needs an answer today, your hall can help, or send it through the Ask Alex button below.",
     "That one's not rattling around in my head yet — they restock my answers on the regular, so swing back and ask me again. Can't wait on it, hit your hall or send it in through the Ask Alex button below.",
     "That one's not in my pocket yet — they keep me stocked with new answers, so come back around and try again. Need it straight today, talk to your hall or fire it through the Ask Alex button below.",
-    "That one's not crossed my path yet — they keep me current as new answers come in, so stop back by and try me again. If you need it today, your hall can help, or send it through the Ask Alex button below."
+    "That one's not crossed my path yet — they keep me current as new answers come in, so stop back by and try me again. If you need it today, your hall can help, or send it through the Ask Alex button below.",
+    "That one's not in my toolbox yet — I get new answers dropped in steady, so check back and try me again. If you need it sorted today, run it past your hall or send it through the Ask Alex button below.",
+    "That one's still over the fence from me — they hand me fresh answers all the time, so swing by again later. If it won't wait, your hall can get you sorted, or run it through the Ask Alex button below.",
+    "Haven't learned that one yet — fresh answers get loaded in here all the time, so check back in a bit and ask again. Need it sorted now, talk to your hall or send it through the Ask Alex button below.",
+    "That one's still ahead of me — they top me up with new answers all the time, so check back and give me another run at it. If it can't wait, your hall can sort it, or send it through the Ask Alex button below."
 ];
 
         // Conditions answer bank. Keys are local numbers. An entry is added ONLY from a
@@ -572,6 +572,9 @@
             return { answer: "I can't call that one from here — boot money changes contract to contract, and some Brothers run work gear through their HRA. Check your agreement and your HRA rules, or ask your steward, before you buy.", fallback: false };
           }
 
+          if (hasAny(q, ["boot", "boots"])) {
+            return { answer: "Alex's climbing boots are Hoffmans, split by the structure: the Eureka for wood poles and H-structures, and the San Ramon for steel and helicopter ladder work. Both are on the Gear I Use page of his site — alexwakeland.com, the Gear tab.", fallback: false };
+          }
           if (hasAny(q, ["gear i use", "what gear", "what boots", "what tools", "boots do you use", "tools do you use", "gear do you use", "boot recommendation", "tool recommendation"])) {
             return { answer: "It's on Alex's site — alexwakeland.com, the Gear I Use tab. That's the gear he actually runs.", fallback: false };
           }
