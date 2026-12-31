@@ -264,7 +264,7 @@
 
         <div class="messages" id="messages" aria-live="polite" aria-label="Conversation">
           <div class="message-row bot">
-            <div class="bubble">hello, who am I talking to? A name's handy so I know what to call you — or just skip it and ask your question</div>
+            <div class="bubble">hello, who am I talking to? A name's handy so I know what to call you — or just skip it and ask your question — and if you're looking for something on Alex's site, just say what it is and I'll take you straight to the page</div>
           </div>
         </div>
 
@@ -375,6 +375,46 @@
 
         function answerQuestion(question) {
           var q = normalize(question);
+
+          // NAV ROUTING (Alex's order, Dec 30 2026): a visitor who asks where
+          // something is gets sent there — a short answer plus the page link.
+          // Content questions keep flowing to the answers below: this block
+          // only fires on navigation intent (or a bare destination word), it
+          // never fires on "how does/much/..." questions, and it never touches
+          // the storm roster gate (the word "roster" skips it entirely).
+          var navIntent = hasAny(q, ["where", "find", "show me", "take me", "link", "page", "buy", "shop", "sign up", "sign-up", "looking for", "get to", "how do i get", "how do i find", "go to", "open the"]);
+          var navShort = q.split(" ").filter(function (w) { return w.length > 0; }).length <= 3;
+          var navHow = hasAny(q, ["how does", "how is", "how are", "how much", "how many", "how long", "how often"]);
+          if (!navHow && q.indexOf("roster") === -1) {
+            var NAV_ROUTES = [
+              { terms: ["merch", "only spans", "onlyspans"], any: true, answer: "The merch lives in Alex's store, Only Spans Supply — pocket tees with the graphic on the back, hats, and stickers. One tap takes you there:", label: "Only Spans Supply — the merch store", href: "https://onlyspanssupply-shop.fourthwall.com" },
+              { terms: ["store", "shop", "shirt", "tee shirt", "t-shirt", "pocket tee", "sticker"], any: false, answer: "The merch lives in Alex's store, Only Spans Supply — pocket tees with the graphic on the back, hats, and stickers. One tap takes you there:", label: "Only Spans Supply — the merch store", href: "https://onlyspanssupply-shop.fourthwall.com" },
+              { terms: ["storm predictor", "predictor", "storm page", "storm jobs", "storm calls", "storm work", "drag up", "drag-up", "storm score"], any: false, answer: "The Storm Predictor lives on Alex's site — the drag-up score for the next event, with every past call graded in public after. Here you go:", label: "Storm Predictor — open the page", href: "https://alexwakeland.com/#storm-predictor" },
+              { terms: ["gear"], any: false, answer: "Everything Alex runs in the field is on the Gear I Use page — the boots, the tools, all of it, with his codes where he's got them:", label: "Gear I Use — open the page", href: "https://alexwakeland.com/#gear" },
+              { terms: ["brotherhood"], any: false, answer: "Brotherhood-made brands and the memorial live on the Brotherhood page:", label: "The Brotherhood — open the page", href: "https://alexwakeland.com/#brotherhood" },
+              { terms: ["regulars", "featured five", "friends page"], any: false, answer: "The Regulars and Alex's friends in the trade are on the Friends page:", label: "Friends & The Regulars — open the page", href: "https://alexwakeland.com/#friends" },
+              { terms: ["spotlight"], any: false, answer: "The Spotlight of the Week lives on its own page:", label: "Spotlight — open the page", href: "https://alexwakeland.com/#spotlight" },
+              { terms: ["get the app", "download the app", "jnctn app"], any: true, answer: "The JNCTN app's home is jnctn.us — that's where the download and the sign-up live:", label: "Get the JNCTN app", href: "https://jnctn.us" },
+              { terms: ["jnctn"], any: false, answer: "Alex's JNCTN work — what it is, where it stands, and the app — lives on the JNCTN page:", label: "JNCTN — open the page", href: "https://alexwakeland.com/#jnctn" },
+              { terms: ["book alex", "hire alex", "work with alex", "work with me", "sponsor alex", "brand deal", "advertise with alex"], any: true, answer: "Booking and brand work runs through the Work With Me page — what he offers, past work, and how to reach out:", label: "Work With Me — open the page", href: "https://alexwakeland.com/#workwithme" },
+              { terms: ["media kit", "for brands", "brand page"], any: false, answer: "Brand info — his numbers, past partners, and the media kit — is on the For Brands page:", label: "For Brands — open the page", href: "https://alexwakeland.com/#brands" },
+              { terms: ["podcast", "wakeland wire", "the wire", "episodes", "listen page"], any: false, answer: "Alex's podcast appearances and the Wakeland Wire newsletter live on the Listen page:", label: "Podcast & The Wire — open the page", href: "https://alexwakeland.com/#listen" },
+              { terms: ["trade news"], any: true, answer: "Trade News — the trade headlines Alex tracks, with his take where he's got one — lives on its own page:", label: "Trade News — open the page", href: "https://alexwakeland.com/#tradenews" },
+              { terms: ["job calls", "go to work", "who is hiring", "whos hiring", "who's hiring", "hiring halls", "work page"], any: false, answer: "The Go to Work page carries the open calls Alex has verified — short on purpose, only what's real:", label: "Go to Work — open the page", href: "https://alexwakeland.com/#gotowork" },
+              { terms: ["lineco page"], any: true, answer: "Alex's LINECO page pulls the whole benefits picture together in plain language:", label: "LINECO — open the page", href: "https://alexwakeland.com/#lineco" },
+              { terms: ["benefits page"], any: true, answer: "The overlooked-benefits page is the one most hands miss money on:", label: "Overlooked Benefits — open the page", href: "https://alexwakeland.com/#lineco-benefits" },
+              { terms: ["nebf page", "pension page"], any: true, answer: "The pension and NEBF page is here:", label: "NEBF & Pension — open the page", href: "https://alexwakeland.com/#nebf" },
+              { terms: ["financials"], any: false, answer: "Alex's own numbers — what the trade pays and what he does with it — are on the Financials page:", label: "Financials — open the page", href: "https://alexwakeland.com/#financials" },
+              { terms: ["switch over page", "switchover page", "switch locals page"], any: true, answer: "The Switch Over page walks the whole move — books, paperwork, and what to expect:", label: "Switch Over — open the page", href: "https://alexwakeland.com/#switchover" },
+              { terms: ["resources"], any: false, answer: "The reference shelf — links and resources for the trade — is on the Resources page:", label: "Resources — open the page", href: "https://alexwakeland.com/#resources" }
+            ];
+            for (var ni = 0; ni < NAV_ROUTES.length; ni++) {
+              var navRoute = NAV_ROUTES[ni];
+              if (hasAny(q, navRoute.terms) && (navRoute.any || navIntent || navShort)) {
+                return { answer: navRoute.answer, fallback: false, links: [ { label: navRoute.label, href: navRoute.href } ] };
+              }
+            }
+          }
 
           if (hasAny(q, ["your source", "your sources", "what database", "which database", "your database", "who feeds you", "answers come from", "where do you get your answers", "where do you get your info", "where do you get your information", "where do you get your data", "trained on", "training data", "who programmed you", "who built you", "who made you"])) {
             return { answer: "Alex keeps my answers fed and updates me near every day. Where an answer comes from the funds or a hall, I say so in the answer — and the hall's word beats mine every time. If something's missing, tap Ask Alex and he'll get it added.", fallback: false };
@@ -1071,7 +1111,7 @@
             visitorName = "(no name given)";
             input.autocomplete = "off";
             input.placeholder = "Ask a question";
-            var skipGreeting = "Good to meet you. Quick word — I'm a bot, and I get things wrong sometimes, so double-check anything that matters with your hall. What can I help with?";
+            var skipGreeting = "Good to meet you. Quick word — I'm a bot, and I get things wrong sometimes, so double-check anything that matters with your hall. What can I help with? Ask me a question — or tell me what you're looking for and I'll take you to the page for it.";
             logExchange("(skipped name)", { answer: skipGreeting, fallback: false });
             addMessage(skipGreeting, "bot");
             input.focus();
@@ -1101,8 +1141,8 @@
             var nameIsBait = /(hate|suck|fuck|shit|trash|garbage|scam|stupid|idiot|dork|trampgps|tramp gps|loser|bitch|damn)/i.test(visitorName);
             var nameWordCount = visitorName.trim().split(/\s+/).length;
             var greeting = (!nameIsBait && visitorName.length <= 30 && nameWordCount <= 3)
-              ? "Good to meet you, " + visitorName + ". Quick word — I'm a bot, and I get things wrong sometimes, so double-check anything that matters with your hall. What can I help with?"
-              : "Good to meet you. Quick word — I'm a bot, and I get things wrong sometimes, so double-check anything that matters with your hall. What can I help with?";
+              ? "Good to meet you, " + visitorName + ". Quick word — I'm a bot, and I get things wrong sometimes, so double-check anything that matters with your hall. What can I help with? Ask me a question — or tell me what you're looking for and I'll take you to the page for it."
+              : "Good to meet you. Quick word — I'm a bot, and I get things wrong sometimes, so double-check anything that matters with your hall. What can I help with? Ask me a question — or tell me what you're looking for and I'll take you to the page for it.";
             logExchange(text, { answer: greeting, fallback: false });
             window.setTimeout(function () {
               addMessage(greeting, "bot");
